@@ -1,0 +1,31 @@
+# Nuxt dev/build outputs
+.output
+.data
+.nuxt
+.nitro
+.cache
+dist
+
+# Node dependencies
+node_modules
+
+# Logs
+logs
+*.log
+
+# Misc
+.DS_Store
+.fleet
+.idea
+
+# Local env files
+.env
+.env.*
+!.env.example
+
+# 由 nuxt-svg-sprite-icon 產生的圖示 sprite
+app/assets/sprite/gen
+
+# 由 skills CLI 安裝的技能（39MB，可依 skills-lock.json 重新安裝）
+.agents
+.claude

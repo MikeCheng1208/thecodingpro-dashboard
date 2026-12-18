@@ -1,0 +1,50 @@
+[
+  {
+    "id": 1,
+    "name": "Vue 3 入門實戰",
+    "price": 3200,
+    "isPublished": true
+  },
+  {
+    "id": 2,
+    "name": "TypeScript 基礎班",
+    "price": 2800,
+    "isPublished": true
+  },
+  {
+    "id": 3,
+    "name": "Nuxt 全端開發",
+    "price": 4500,
+    "isPublished": true
+  },
+  {
+    "id": 4,
+    "name": "前端單元測試入門",
+    "price": 1800,
+    "isPublished": true
+  },
+  {
+    "id": 5,
+    "name": "Cloudflare Workers 部署實務",
+    "price": 2400,
+    "isPublished": true
+  },
+  {
+    "id": 6,
+    "name": "AI Agent 開發入門",
+    "price": 5200,
+    "isPublished": true
+  },
+  {
+    "id": 7,
+    "name": "CSS 版面設計工作坊",
+    "price": 1500,
+    "isPublished": false
+  },
+  {
+    "id": 8,
+    "name": "JavaScript 進階觀念",
+    "price": 3600,
+    "isPublished": false
+  }
+]
