@@ -1,3 +1,5 @@
+import { cloudflare } from '@cloudflare/vite-plugin'
+
 // https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({
   modules: ['nuxt-svg-sprite-icon', 'nuxt-skills'],
@@ -9,10 +11,21 @@ export default defineNuxtConfig({
 
   css: ['~/assets/css/main.css'],
 
+  // 部署到 Cloudflare Workers：由 Cloudflare 的 Vite 外掛產生部署用的檔案，設定在 cloudflare.config.ts。
+  // 整站是純靜態的單頁應用，不需要 Nuxt 的伺服器。
+  vite: {
+    plugins: [cloudflare()],
+  },
+  server: {
+    builder: 'vite',
+  },
+
   runtimeConfig: {
     public: {
-      // 後端網址，例如 http://localhost:8787；留空就用 app/mocks 的假資料。可用 NUXT_PUBLIC_API_BASE 覆寫
-      apiBase: '',
+      // 後端網址，例如 http://localhost:5173；留空就用 app/mocks 的假資料。
+      // 這裡直接讀環境變數（.env 也會被載入）：整站沒有 Nuxt 的伺服器，
+      // 不會在執行時套用 NUXT_PUBLIC_* 的覆寫，所以網址是在建置的當下寫進檔案的。
+      apiBase: process.env.NUXT_PUBLIC_API_BASE ?? '',
     },
   },
 

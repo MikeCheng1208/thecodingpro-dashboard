@@ -79,6 +79,7 @@
 | 框架 | [Nuxt](https://nuxt.com) 4.7（`app/` 目錄結構）、Vue 3.5、vue-router 5 |
 | 語言 | TypeScript |
 | 渲染方式 | 只在瀏覽器執行（`ssr: false`），建置後是純靜態檔 |
+| 部署 | Cloudflare Workers 的靜態資產，用 [`cf` CLI](https://developers.cloudflare.com/cf/) 與 `@cloudflare/vite-plugin` |
 | 樣式 | 一份手寫的 CSS（`app/assets/css/main.css`），用 CSS 變數當設計 token，沒有用 UI 框架 |
 | 圖示 | 27 個 SVG，由 [nuxt-svg-sprite-icon](https://www.npmjs.com/package/nuxt-svg-sprite-icon) 合成 sprite |
 | 字型 | Chivo、Chivo Mono、Noto Sans TC（Google Fonts） |
@@ -143,9 +144,8 @@ NUXT_PUBLIC_API_BASE= npm run dev
 | 指令 | 用途 |
 | --- | --- |
 | `npm run dev` | 啟動開發伺服器 |
-| `npm run generate` | 產生靜態檔到 `.output/public` |
-| `npm run build` | Nuxt 的一般建置；這個專案只跑在瀏覽器，部署用 `generate` 就夠 |
-| `npm run preview` | 在本機預覽建置結果 |
+| `npm run build` | 建置，產出在 `.cloudflare/output` |
+| `npm run deploy` | 建置並部署到 Cloudflare Workers（`cf deploy`） |
 
 ## 頁面與路由
 
@@ -312,6 +312,7 @@ app/
 docs/screenshots/             README 用的截圖
 public/                       favicon、robots.txt
 nuxt.config.ts
+cloudflare.config.ts          部署到 Cloudflare Workers 的設定
 ```
 
 元件：
@@ -417,17 +418,29 @@ token 是後端簽發的 JWT，效期七天。
 
 ## 建置與部署
 
+部署目標是 Cloudflare Workers 的靜態資產，跟後端一樣用 `cf` CLI。
+
 ```sh
-NUXT_PUBLIC_API_BASE=https://你的後端網址 npm run generate
+NUXT_PUBLIC_API_BASE=https://你的後端網址 npm run deploy
 ```
 
-產出在 `.output/public`，是純靜態檔，可以放在任何靜態主機。
+`npm run deploy` 就是 `cf deploy`：先建置，再把靜態檔上傳。Worker 的名稱與行為設定在 `cloudflare.config.ts`。
 
-部署時要注意三件事：
+在 Cloudflare 的 Workers Builds 連結這個 repo 時：
 
-- **後端網址在建置時就會寫進檔案。** 換後端要重新建置。
-- **主機要設定找不到檔案時回傳 `200.html`**（或 `index.html`）。這是單頁應用，像 `/orders?status=paid` 這種網址要交給前端的路由處理。
+| 欄位 | 填什麼 |
+| --- | --- |
+| 部署指令 | `npm run deploy` |
+| 環境變數（建置時） | `NUXT_PUBLIC_API_BASE`，值是後端的網址 |
+
+想把建置與部署分成兩步，就用 `npm run build` 加 `npx cf deploy --prebuilt`。
+
+部署時要注意：
+
+- **後端網址在建置時就會寫進檔案。** 沒有設 `NUXT_PUBLIC_API_BASE` 的話，上線的會是假資料模式；換後端要重新建置。
+- **子頁的網址靠「找不到檔案就回 `index.html`」運作。** 這是單頁應用，建置後只有一個 `index.html`，`/members`、`/courses` 這些網址沒有對應的檔案。`cloudflare.config.ts` 的 `assets.notFoundHandling: 'single-page-application'` 就是這個設定；拿掉它，直接開子頁的網址或在子頁重新整理都會是 404，只有從首頁點進去才正常。
 - **後端要允許前端網域的跨來源請求。** 目前後端的 CORS 是全部開放。
+- **要放到別的靜態主機**：靜態檔在 `.cloudflare/output/v1/workers/default/assets`，主機要自己設定同樣的退回規則。
 
 每一頁都帶 `<meta name="robots" content="noindex, nofollow">`，請搜尋引擎不要收錄。這只是請求，不是存取控制；真正的保護是後端對每個請求驗證 token。
 
